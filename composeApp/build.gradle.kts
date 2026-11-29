@@ -222,7 +222,10 @@ android {
                 keyAlias = signingKeyDebugKey
                 keyPassword = signingKeyDebugKeyPassword
             } else {
-                logger.warn("Android debug signing keys are not configured; skipping dev signing.")
+                logger.warn(
+                    "Android debug signing keys are not configured; " +
+                            "skipping dev signing.",
+                )
             }
         }
 
@@ -244,7 +247,10 @@ android {
                 keyAlias = signingKeyReleaseKey
                 keyPassword = signingKeyReleaseKeyPassword
             } else {
-                logger.warn("Android release signing keys are not configured; skipping production signing.")
+                logger.warn(
+                    "Android release signing keys are not configured; " +
+                            "skipping production signing.",
+                )
             }
         }
     }
