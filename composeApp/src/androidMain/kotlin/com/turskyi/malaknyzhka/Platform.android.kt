@@ -1,11 +1,15 @@
 package com.turskyi.malaknyzhka
 
+import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
+import com.turskyi.malaknyzhka.models.AppWidgetType
 import com.turskyi.malaknyzhka.models.Experience
 import com.turskyi.malaknyzhka.models.PlatformType
 import com.turskyi.malaknyzhka.models.SettingsUserSettingsRepository
+import com.turskyi.malaknyzhka.widget.ContinueReadingWidgetReceiver
+import com.turskyi.malaknyzhka.widget.RandomVerseWidgetReceiver
 
 class AndroidPlatform(override val initialRoute: String? = null) : Platform {
     override val type: PlatformType = PlatformType.ANDROID
@@ -18,6 +22,29 @@ class AndroidPlatform(override val initialRoute: String? = null) : Platform {
             || (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
             || "google_sdk" == Build.PRODUCT)
     override val hostname: String? = null
+
+    override val isPinWidgetSupported: Boolean
+        get() {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+            val context = AppContext.context ?: return false
+            val appWidgetManager = AppWidgetManager.getInstance(context)
+            return appWidgetManager.isRequestPinAppWidgetSupported
+        }
+
+    override fun requestPinWidget(widgetType: AppWidgetType) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val context = AppContext.context ?: return
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        if (!appWidgetManager.isRequestPinAppWidgetSupported) return
+
+        val receiverClass = when (widgetType) {
+            AppWidgetType.CONTINUE_READING -> ContinueReadingWidgetReceiver::class.java
+            AppWidgetType.RANDOM_VERSE -> RandomVerseWidgetReceiver::class.java
+        }
+
+        val provider = ComponentName(context, receiverClass)
+        appWidgetManager.requestPinAppWidget(provider, null, null)
+    }
 
     companion object {
         var pendingExperience: Experience? = null

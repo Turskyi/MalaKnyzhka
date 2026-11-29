@@ -47,6 +47,12 @@ import malaknyzhka.composeapp.generated.resources.chat_with_taras
 import malaknyzhka.composeapp.generated.resources.cover
 import malaknyzhka.composeapp.generated.resources.cover_description
 import malaknyzhka.composeapp.generated.resources.mala_knyzhka
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.turskyi.malaknyzhka.ui.widget.PinWidgetDialog
+import malaknyzhka.composeapp.generated.resources.pin_widget
 import malaknyzhka.composeapp.generated.resources.privacy_policy
 import malaknyzhka.composeapp.generated.resources.support
 import org.jetbrains.compose.resources.painterResource
@@ -71,6 +77,18 @@ fun DrawerPanel(
     onThemeChange: (ThemeMode) -> Unit,
     platform: Platform = getPlatform(),
 ) {
+    var showPinWidgetDialog by remember { mutableStateOf(false) }
+
+    if (showPinWidgetDialog) {
+        PinWidgetDialog(
+            onDismiss = {
+                showPinWidgetDialog = false
+                onClose()
+            },
+            platform = platform
+        )
+    }
+
     // Desired duration. 700 milliseconds.
     val customAnimationDurationMillis = 700
 
@@ -202,6 +220,16 @@ fun DrawerPanel(
                         onNavigateToSupport()
                     },
                 )
+
+                if (platform.isPinWidgetSupported) {
+                    // 📌 Pin Widget.
+                    DrawerButton(
+                        text = stringResource(Res.string.pin_widget),
+                        onClick = {
+                            showPinWidgetDialog = true
+                        },
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(32.dp))
 

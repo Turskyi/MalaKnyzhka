@@ -8403,4 +8403,11 @@
 У неділю на селі,
     </string>
     <string name="app_version">Версія %1$s (%2$s)</string>
+    <string name="pin_widget">Закріпити віджет</string>
+    <string name="select_widget_to_pin">Оберіть віджет для додавання на головний екран:</string>
+    <string name="continue_reading_widget_title">Продовжити читання</string>
+    <string name="continue_reading_widget_desc">Швидко повертайтеся до останньої відкритої сторінки.</string>
+    <string name="random_verse_widget_title">Випадковий вірш</string>
+    <string name="random_verse_widget_desc">Показує випадковий вірш з Малої Книжки на кожен день.</string>
+    <string name="cancel">Скасувати</string>
 </resources>
