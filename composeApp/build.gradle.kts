@@ -157,7 +157,6 @@ kotlin {
             implementation(libs.ktorClientAndroid)
             implementation(libs.androidx.glance.appwidget)
             implementation(libs.androidx.glance.material3)
-            implementation(libs.androidx.ui.android)
             implementation(libs.firebase.analytics)
             implementation(libs.firebase.crashlytics)
             implementation(libs.androidx.appcompat)
