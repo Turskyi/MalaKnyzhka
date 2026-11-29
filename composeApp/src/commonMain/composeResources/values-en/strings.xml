@@ -10247,4 +10247,12 @@ This happened once.
 On Sunday,
 In the village…
 </string>
+    <string name="app_version">Version %1$s (%2$s)</string>
+    <string name="pin_widget">Pin Widget</string>
+    <string name="select_widget_to_pin">Select a widget to add to your home screen:</string>
+    <string name="continue_reading_widget_title">Continue Reading</string>
+    <string name="continue_reading_widget_desc">Quickly return to your last opened page.</string>
+    <string name="random_verse_widget_title">Random Verse</string>
+    <string name="random_verse_widget_desc">Shows a random verse from Mala Knyzhka every day.</string>
+    <string name="cancel">Cancel</string>
 </resources>

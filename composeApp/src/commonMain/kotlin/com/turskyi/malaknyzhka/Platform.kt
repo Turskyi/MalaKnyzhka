@@ -1,5 +1,6 @@
 package com.turskyi.malaknyzhka
 
+import com.turskyi.malaknyzhka.models.AppWidgetType
 import com.turskyi.malaknyzhka.models.Experience
 import com.turskyi.malaknyzhka.models.PlatformType
 
@@ -9,6 +10,9 @@ interface Platform {
     val initialRoute: String?
     val hostname: String?
     fun syncLauncherIcon(experience: Experience, immediate: Boolean = false)
+    val isPinWidgetSupported: Boolean
+        get() = false
+    fun requestPinWidget(widgetType: AppWidgetType = AppWidgetType.CONTINUE_READING) {}
 }
 
 expect fun getPlatform(): Platform
