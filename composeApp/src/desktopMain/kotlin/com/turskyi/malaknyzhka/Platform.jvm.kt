@@ -8,6 +8,10 @@ class JVMPlatform: Platform {
     override val isEmulator: Boolean = false
     override val initialRoute: String? = null
     override val hostname: String? = null
+    override val versionName: String
+        get() = System.getProperty("jpackage.app-version") ?: BuildVersion.VERSION_NAME
+    override val versionCode: String
+        get() = BuildVersion.VERSION_CODE
     override fun syncLauncherIcon(experience: Experience, immediate: Boolean) {
         // Desktop does not support dynamic icons via activity aliases.
     }

@@ -113,6 +113,8 @@ Project-specific patterns & gotchas
   these conversions. Always increment by 1 when displaying to the user and
   decrement when handling user input.
 - **App Naming Rule:** Never refer to or call this app as "Mala Knyzhka". The app is officially named **Taras Shevchenko ✦** (as defined in `strings.xml`), while `MalaKnyzhka` / `Mala Knyzhka` is strictly the technical directory and repository name.
+- **Dynamic Values Rule:** Never hardcode dynamic values (such as app version numbers, package names, or runtime configuration) in constants or shared code when they can be retrieved dynamically from platform APIs or build configurations.
+- **Error Handling Rule:** Never swallow errors silently in `catch` blocks (e.g., `catch (e: Exception)`). Always print or log the exception (e.g., `e.printStackTrace()`) to facilitate debugging.
 
 Where to make safe changes
 
@@ -152,6 +154,49 @@ If you need more: run these file reads first
   structure)
 - `composeApp/src/wasmJsMain/kotlin/.../main.kt` and
   `composeApp/src/desktopMain/kotlin/.../main.kt` (entrypoints)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # This is an end of AGENTS.md and this line should never be below line number 200.
 

@@ -9,6 +9,8 @@ interface Platform {
     val isEmulator: Boolean
     val initialRoute: String?
     val hostname: String?
+    val versionName: String
+    val versionCode: String
     fun syncLauncherIcon(experience: Experience, immediate: Boolean = false)
     val isPinWidgetSupported: Boolean
         get() = false

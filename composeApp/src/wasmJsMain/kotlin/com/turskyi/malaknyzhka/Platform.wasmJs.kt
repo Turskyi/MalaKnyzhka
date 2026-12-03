@@ -19,6 +19,9 @@ class WasmPlatform : Platform {
     override val hostname: String
         get() = window.location.hostname
 
+    override val versionName: String = BuildVersion.VERSION_NAME
+    override val versionCode: String = BuildVersion.VERSION_CODE
+
     override fun syncLauncherIcon(
         experience: Experience,
         immediate: Boolean,

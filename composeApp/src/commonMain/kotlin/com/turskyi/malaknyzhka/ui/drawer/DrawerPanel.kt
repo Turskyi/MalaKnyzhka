@@ -31,7 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.turskyi.malaknyzhka.AppConstants
 import com.turskyi.malaknyzhka.Platform
 import com.turskyi.malaknyzhka.getPlatform
 import com.turskyi.malaknyzhka.models.AppLang
@@ -258,8 +257,8 @@ fun DrawerPanel(
                 Text(
                     text = stringResource(
                         Res.string.app_version,
-                        AppConstants.VERSION_NAME,
-                        AppConstants.VERSION_CODE,
+                        platform.versionName,
+                        platform.versionCode,
                     ),
                     style = MaterialTheme.typography.caption,
                     color = Color.White,

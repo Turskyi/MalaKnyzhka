@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.turskyi.malaknyzhka.AppConstants
 import com.turskyi.malaknyzhka.Platform
 import com.turskyi.malaknyzhka.getPlatform
 import com.turskyi.malaknyzhka.models.AppLang
@@ -289,8 +288,8 @@ fun AboutPage(
                     Text(
                         text = stringResource(
                             Res.string.app_version,
-                            AppConstants.VERSION_NAME,
-                            AppConstants.VERSION_CODE,
+                            platform.versionName,
+                            platform.versionCode,
                         ),
                         style = MaterialTheme.typography.caption,
                         color = MaterialTheme.colors.onSurface.copy(alpha = 0.5f)

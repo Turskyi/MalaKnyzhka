@@ -72,7 +72,27 @@ val signingKeyReleaseKeyPassword: String = keyProperties.getProperty(
     "",
 )
 
+val generateBuildVersion = tasks.register("generateBuildVersion") {
+    val outputDir = layout.buildDirectory.dir("generated/source/version/kotlin")
+    outputs.dir(outputDir)
+    doLast {
+        val dir = outputDir.get().asFile.resolve("com/turskyi/malaknyzhka")
+        dir.mkdirs()
+        val versionName = libs.versions.versionName.get()
+        val versionCode = libs.versions.versionCode.get()
+        dir.resolve("BuildVersion.kt").writeText("""
+            package com.turskyi.malaknyzhka
+
+            object BuildVersion {
+                const val VERSION_NAME = "$versionName"
+                const val VERSION_CODE = "$versionCode"
+            }
+        """.trimIndent())
+    }
+}
+
 kotlin {
+    sourceSets.commonMain.get().kotlin.srcDir(generateBuildVersion.map { it.outputs.files.singleFile })
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)

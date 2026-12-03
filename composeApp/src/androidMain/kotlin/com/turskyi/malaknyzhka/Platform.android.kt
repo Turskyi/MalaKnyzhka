@@ -22,6 +22,50 @@ class AndroidPlatform(override val initialRoute: String? = null) : Platform {
             || (Build.BRAND.startsWith("generic") && Build.DEVICE.startsWith("generic"))
             || "google_sdk" == Build.PRODUCT)
     override val hostname: String? = null
+    override val versionName: String
+        get() {
+            val context = AppContext.context ?: return BuildVersion.VERSION_NAME
+            return try {
+                val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    context.packageManager.getPackageInfo(
+                        context.packageName,
+                        PackageManager.PackageInfoFlags.of(0),
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    context.packageManager.getPackageInfo(context.packageName, 0)
+                }
+                packageInfo.versionName ?: BuildVersion.VERSION_NAME
+            } catch (e: Exception) {
+                e.printStackTrace()
+                BuildVersion.VERSION_NAME
+            }
+        }
+
+    override val versionCode: String
+        get() {
+            val context = AppContext.context ?: return BuildVersion.VERSION_CODE
+            return try {
+                val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    context.packageManager.getPackageInfo(
+                        context.packageName,
+                        PackageManager.PackageInfoFlags.of(0),
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    context.packageManager.getPackageInfo(context.packageName, 0)
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    packageInfo.longVersionCode.toString()
+                } else {
+                    @Suppress("DEPRECATION")
+                    packageInfo.versionCode.toString()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                BuildVersion.VERSION_CODE
+            }
+        }
 
     override val isPinWidgetSupported: Boolean
         get() {
