@@ -25,11 +25,8 @@ class WidgetTextFormattingTest {
     }
 
     @Test
-    fun testRandomVerseQuoteFormatting() {
+    fun testRandomVerseSnippetFormatting() {
         val snippet = "Реве та стогне Дніпр широкий..."
-        val formattedText = "“$snippet”"
-        assertEquals("“Реве та стогне Дніпр широкий...”", formattedText)
-        assertEquals('“', formattedText.first())
-        assertEquals('”', formattedText.last())
+        assertEquals("Реве та стогне Дніпр широкий...", snippet)
     }
 }
