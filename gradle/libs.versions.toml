@@ -1,8 +1,8 @@
 [versions]
 applicationId = "com.turskyi.malaknyzhka"
 dockName = "Тарас Шевченко ✦"
-versionName = "1.2.9"
-versionCode = "29"
+versionName = "1.3.0"
+versionCode = "30"
 
 agp = "9.5.3"
 androidx-activityCompose = "1.13.0"

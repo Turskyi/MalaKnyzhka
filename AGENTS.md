@@ -112,6 +112,7 @@ Project-specific patterns & gotchas
   utilities from `com.turskyi.malaknyzhka.usecases.PageNumbering` to handle
   these conversions. Always increment by 1 when displaying to the user and
   decrement when handling user input.
+- **App Naming Rule:** Never refer to or call this app as "Mala Knyzhka". The app is officially named **Taras Shevchenko ✦** (as defined in `strings.xml`), while `MalaKnyzhka` / `Mala Knyzhka` is strictly the technical directory and repository name.
 
 Where to make safe changes
 
