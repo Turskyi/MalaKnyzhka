@@ -319,6 +319,9 @@ compose.desktop {
                 bundleID = libs.versions.applicationId.get()
                 dockName = libs.versions.dockName.get()
                 appStore = false
+                entitlementsFile.set(
+                    project.file("src/desktopMain/entitlements/entitlements.plist"),
+                )
                 signing {
                     sign.set(false)
                 }
@@ -326,7 +329,10 @@ compose.desktop {
                     extraKeysRawXml =
                         "<key>ITSAppUsesNonExemptEncryption</key><false/>" +
                                 "<key>LSApplicationCategoryType</key>" +
-                                "<string>public.app-category.education</string>"
+                                "<string>public.app-category.education</string>" +
+                                "<key>CFBundleURLTypes</key><array><dict>" +
+                                "<key>CFBundleURLSchemes</key><array>" +
+                                "<string>malaknyzhka</string></array></dict></array>"
                 }
             }
             windows {
@@ -346,6 +352,50 @@ compose.desktop {
         }
     }
 }
+
+val macOSWidgetDerivedData = layout.buildDirectory.dir("macos-widget-derived")
+val macOSAppBundle = layout.buildDirectory.dir(
+    "compose/binaries/main-release/app/${libs.versions.dockName.get()}.app",
+)
+
+val buildMacOSWidgetExtension = tasks.register<Exec>("buildMacOSWidgetExtension") {
+    group = "distribution"
+    description = "Builds the native macOS Continue Reading widget extension."
+    workingDir = rootProject.file("macOSWidget")
+    commandLine(
+        "xcodebuild",
+        "-project",
+        "MalaKnyzhkaWidget.xcodeproj",
+        "-scheme",
+        "MalaKnyzhkaWidgetExtension",
+        "-configuration",
+        "Release",
+        "-sdk",
+        "macosx",
+        "-derivedDataPath",
+        macOSWidgetDerivedData.get().asFile.absolutePath,
+        "MARKETING_VERSION=${libs.versions.versionName.get()}",
+        "CURRENT_PROJECT_VERSION=${libs.versions.versionCode.get()}",
+        "CODE_SIGNING_ALLOWED=NO",
+    )
+    onlyIf { System.getProperty("os.name").startsWith("Mac", ignoreCase = true) }
+}
+
+val embedMacOSWidgetExtension = tasks.register<Copy>("embedMacOSWidgetExtension") {
+    group = "distribution"
+    description = "Embeds the native widget extension in the macOS app bundle."
+    dependsOn("createReleaseDistributable", buildMacOSWidgetExtension)
+    from(macOSWidgetDerivedData.map { it.dir("Build/Products/Release") }) {
+        include("MalaKnyzhkaWidgetExtension.appex/**")
+    }
+    into(macOSAppBundle.map { it.dir("Contents/PlugIns") })
+    onlyIf { System.getProperty("os.name").startsWith("Mac", ignoreCase = true) }
+}
+
+tasks.matching { it.name == "packageReleaseDmg" || it.name == "packageReleasePkg" }
+    .configureEach {
+        dependsOn(embedMacOSWidgetExtension)
+    }
 
 repositories {
     mavenCentral()

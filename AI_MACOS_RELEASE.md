@@ -23,6 +23,22 @@ found):
 6. **Apple ID**: `dmytro.turskyi@gmail.com`.
 7. **Provider ID**: `48e54131-a786-4846-a40d-b5dacfbf27b2`.
 
+## macOS Widget Extension
+
+The release DMG and PKG tasks build and embed the WidgetKit extension, which
+provides Continue Reading and Random Verse widgets, at
+`Contents/PlugIns/MalaKnyzhkaWidgetExtension.appex`. The app and extension share
+the `group.com.turskyi.malaknyzhka` App Group container. Before distributing a
+signed build, register this App Group with Apple, enable it for both
+`com.turskyi.malaknyzhka` and `com.turskyi.malaknyzhka.widget`, and regenerate
+the app and extension provisioning profiles with the entitlement enabled. The
+widget requires macOS 14 or newer.
+
+Build the package with `./gradlew :composeApp:packageReleaseDmg` or
+`./gradlew :composeApp:packageReleasePkg`. The extension refreshes its timeline
+on the system-controlled schedule and reads the latest page/excerpt written by
+the desktop app into the shared container.
+
 ## Critical Nuances
 
 ### 1. Quarantine Attributes
@@ -125,6 +141,8 @@ IDENTITY_INSTALLER="3rd Party Mac Developer Installer: DMYTRO TURSKYI (26QZ8BPZF
 ENTITLEMENTS="composeApp/src/desktopMain/entitlements/entitlements.plist"
 CHILD_ENTITLEMENTS="composeApp/src/desktopMain/entitlements/child-entitlements.plist"
 PROVISIONING_PROFILE="composeApp/src/desktopMain/entitlements/app.provisionprofile"
+WIDGET_BUNDLE="${APP_BUNDLE}/Contents/PlugIns/MalaKnyzhkaWidgetExtension.appex"
+WIDGET_PROVISIONING_PROFILE="composeApp/src/desktopMain/entitlements/widget.provisionprofile"
 
 # Remove problematic subcomponent
 rm -f "${APP_BUNDLE}/Contents/app.provisionprofile"
@@ -137,6 +155,7 @@ rm -f "${APP_BUNDLE}/Contents/app.provisionprofile"
 
 # Manual Embed Provisioning Profile
 cp "${PROVISIONING_PROFILE}" "${APP_BUNDLE}/Contents/embedded.provisionprofile"
+cp "${WIDGET_PROVISIONING_PROFILE}" "${WIDGET_BUNDLE}/Contents/embedded.provisionprofile"
 
 # VERIFY ICON AND PLIST (CRITICAL)
 echo "Verifying icon existence in bundle..."
@@ -156,6 +175,9 @@ JSPAWNHELPER="${APP_BUNDLE}/Contents/runtime/Contents/Home/lib/jspawnhelper"
 if [ -f "${JSPAWNHELPER}" ]; then
     codesign -s "${IDENTITY}" -vvvv --timestamp --options runtime --entitlements "${CHILD_ENTITLEMENTS}" --force "${JSPAWNHELPER}"
 fi
+
+# Sign the WidgetKit extension before signing its containing app
+codesign -s "${IDENTITY}" -vvvv --timestamp --options runtime --entitlements "macOSWidget/Widget.entitlements" --force "${WIDGET_BUNDLE}"
 
 # SIGN MAIN EXECUTABLE (CRITICAL: MUST INCLUDE ENTITLEMENTS TO WORK IN SANDBOX)
 codesign -s "${IDENTITY}" -vvvv --timestamp --options runtime --entitlements "${ENTITLEMENTS}" --force "${APP_BUNDLE}/Contents/MacOS/${APP_NAME}"
