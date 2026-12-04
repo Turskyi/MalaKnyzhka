@@ -1,12 +1,14 @@
 import SwiftUI
 import WidgetKit
+import OSLog
 
 private let appGroupIdentifier = "group.com.turskyi.malaknyzhka"
+private let widgetLogger = Logger(subsystem: "com.turskyi.malaknyzhka.widget", category: "WidgetData")
 
 private struct ReadingData: Decodable {
     let pageNumber: Int
     let excerpt: String
-    let randomVerses: [RandomVerseData]?
+    let language: String?
 }
 
 private struct RandomVerseData: Decodable {
@@ -18,7 +20,26 @@ private struct ReadingEntry: TimelineEntry {
     let date: Date
     let pageNumber: Int
     let excerpt: String
+    let languageCode: String
     let hasReadingData: Bool
+}
+
+private func readReadingData() -> ReadingData? {
+    guard let container = FileManager.default.containerURL(
+        forSecurityApplicationGroupIdentifier: appGroupIdentifier
+    ) else {
+        widgetLogger.error("Unable to resolve the app-group container for \(appGroupIdentifier, privacy: .public)")
+        return nil
+    }
+
+    let dataFile = container.appendingPathComponent("continue-reading.json")
+    guard FileManager.default.fileExists(atPath: dataFile.path) else { return nil }
+    do {
+        return try JSONDecoder().decode(ReadingData.self, from: Data(contentsOf: dataFile))
+    } catch {
+        widgetLogger.error("Unable to read widget data: \(error.localizedDescription, privacy: .public)")
+        return nil
+    }
 }
 
 private struct ReadingProvider: TimelineProvider {
@@ -27,6 +48,7 @@ private struct ReadingProvider: TimelineProvider {
             date: .now,
             pageNumber: 1,
             excerpt: "Open the app to start reading.",
+            languageCode: "uk",
             hasReadingData: false
         )
     }
@@ -46,17 +68,12 @@ private struct ReadingProvider: TimelineProvider {
     }
 
     private func makeEntry() -> ReadingEntry {
-        guard
-            let container = FileManager.default.containerURL(
-                forSecurityApplicationGroupIdentifier: appGroupIdentifier
-            ),
-            let data = try? Data(contentsOf: container.appendingPathComponent("continue-reading.json")),
-            let readingData = try? JSONDecoder().decode(ReadingData.self, from: data)
-        else {
+        guard let readingData = readReadingData() else {
             return ReadingEntry(
                 date: .now,
                 pageNumber: 1,
                 excerpt: "Open the app to start reading.",
+                languageCode: "uk",
                 hasReadingData: false
             )
         }
@@ -65,6 +82,7 @@ private struct ReadingProvider: TimelineProvider {
             date: .now,
             pageNumber: readingData.pageNumber,
             excerpt: readingData.excerpt,
+            languageCode: readingData.language ?? "uk",
             hasReadingData: true
         )
     }
@@ -73,10 +91,6 @@ private struct ReadingProvider: TimelineProvider {
 private struct ContinueReadingWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: ReadingEntry
-
-    private var isUkrainian: Bool {
-        Locale.current.language.languageCode?.identifier == "uk"
-    }
 
     private var maxLines: Int {
         switch family {
@@ -88,20 +102,20 @@ private struct ContinueReadingWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isUkrainian ? "Продовжити читання" : "Continue Reading")
+            Text(entry.languageCode == "uk" ? "Продовжити читання" : "Continue Reading")
                 .font(.headline)
                 .foregroundStyle(Color(red: 27 / 255.0, green: 54 / 255.0, blue: 93 / 255.0))
 
             Divider()
 
             if entry.hasReadingData {
-                Text(isUkrainian ? "Сторінка \(entry.pageNumber)" : "Page \(entry.pageNumber)")
+                Text(entry.languageCode == "uk" ? "Сторінка \(entry.pageNumber)" : "Page \(entry.pageNumber)")
                     .font(.subheadline.bold())
                 Text(entry.excerpt)
                     .font(.body)
                     .lineLimit(maxLines)
             } else {
-                Text(isUkrainian ? "Відкрийте додаток, щоб почати читати." : entry.excerpt)
+                Text(entry.languageCode == "uk" ? "Відкрийте додаток, щоб почати читати." : entry.excerpt)
                     .font(.body)
                     .lineLimit(maxLines)
             }
@@ -149,6 +163,7 @@ private struct RandomVerseEntry: TimelineEntry {
     let date: Date
     let pageNumber: Int
     let snippet: String
+    let languageCode: String
 }
 
 private struct RandomVerseProvider: TimelineProvider {
@@ -156,7 +171,8 @@ private struct RandomVerseProvider: TimelineProvider {
         RandomVerseEntry(
             date: .now,
             pageNumber: 1,
-            snippet: "Реве та стогне Дніпр широкий..."
+            snippet: "Реве та стогне Дніпр широкий...",
+            languageCode: "uk"
         )
     }
 
@@ -176,18 +192,17 @@ private struct RandomVerseProvider: TimelineProvider {
 
     private func makeEntry() -> RandomVerseEntry {
         guard
-            let container = FileManager.default.containerURL(
-                forSecurityApplicationGroupIdentifier: appGroupIdentifier
-            ),
-            let data = try? Data(contentsOf: container.appendingPathComponent("continue-reading.json")),
-            let readingData = try? JSONDecoder().decode(ReadingData.self, from: data),
-            let verses = readingData.randomVerses,
+            let url = Bundle.main.url(forResource: "RandomVerses", withExtension: "json"),
+            let verses = loadVerses(from: url),
             !verses.isEmpty
         else {
+            widgetLogger.fault("RandomVerses.json is missing, invalid, or empty in the widget extension bundle")
+            assertionFailure("RandomVerses.json is missing or invalid in the widget extension bundle")
             return RandomVerseEntry(
                 date: .now,
                 pageNumber: 1,
-                snippet: "Реве та стогне Дніпр широкий..."
+                snippet: "Реве та стогне Дніпр широкий...",
+                languageCode: readReadingData()?.language ?? "uk"
             )
         }
 
@@ -197,26 +212,31 @@ private struct RandomVerseProvider: TimelineProvider {
             index = (index + 1) % verses.count
         }
         let verse = verses[index]
-        return RandomVerseEntry(date: .now, pageNumber: verse.pageNumber, snippet: verse.snippet)
+        return RandomVerseEntry(
+            date: .now,
+            pageNumber: verse.pageNumber,
+            snippet: verse.snippet,
+            languageCode: readReadingData()?.language ?? "uk"
+        )
     }
 
     private func nextRefreshDate() -> Date {
-        let calendar = Calendar.current
-        return calendar.date(
-            byAdding: .day,
-            value: 1,
-            to: calendar.startOfDay(for: .now)
-        ) ?? Date.now.addingTimeInterval(60 * 60 * 24)
+        Date.now.addingTimeInterval(60 * 30)
+    }
+
+    private func loadVerses(from url: URL) -> [RandomVerseData]? {
+        do {
+            return try JSONDecoder().decode([RandomVerseData].self, from: Data(contentsOf: url))
+        } catch {
+            widgetLogger.error("Unable to decode bundled Ukrainian verses: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 }
 
 private struct RandomVerseWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: RandomVerseEntry
-
-    private var isUkrainian: Bool {
-        Locale.current.language.languageCode?.identifier == "uk"
-    }
 
     private var maxLines: Int {
         switch family {
@@ -228,7 +248,7 @@ private struct RandomVerseWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(isUkrainian ? "Випадковий вірш" : "Random Verse")
+            Text(entry.languageCode == "uk" ? "Випадковий вірш" : "Random Verse")
                 .font(.headline)
                 .foregroundStyle(Color(red: 61 / 255.0, green: 44 / 255.0, blue: 30 / 255.0))
 
@@ -241,7 +261,7 @@ private struct RandomVerseWidgetView: View {
 
             Spacer(minLength: 0)
 
-            Text(isUkrainian ? "Сторінка \(entry.pageNumber)" : "Page \(entry.pageNumber)")
+            Text(entry.languageCode == "uk" ? "Сторінка \(entry.pageNumber)" : "Page \(entry.pageNumber)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

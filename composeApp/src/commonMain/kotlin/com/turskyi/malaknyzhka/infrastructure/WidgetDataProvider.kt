@@ -2,6 +2,7 @@ package com.turskyi.malaknyzhka.infrastructure
 
 import com.turskyi.malaknyzhka.models.BookRepository
 import com.turskyi.malaknyzhka.models.WidgetData
+import com.turskyi.malaknyzhka.models.AppLang
 import com.turskyi.malaknyzhka.usecases.toUserPageNumber
 
 object WidgetDataProvider {
@@ -11,9 +12,9 @@ object WidgetDataProvider {
             return null
         }
         val userPageNumber: Int = currentPageIndex.toUserPageNumber()
+        val language = AppLang.fromLanguageTag(bookRepository.getCurrentLanguage()).code
         val textResource = BookContentRegistry.allPoemPages[currentPageIndex]
-        val fullText: String =
-            StringResourceResolver.getStringInUkrainian(textResource).trimIndent().trim()
+        val fullText = StringResourceResolver.getStringForLanguage(textResource, language)
 
         // Truncate to a reasonable excerpt length for the widget.
         // Increased to 1000 characters to support larger resizable widgets on Android.
@@ -22,7 +23,8 @@ object WidgetDataProvider {
 
         return WidgetData(
             pageNumber = userPageNumber,
-            excerpt = excerpt
+            excerpt = excerpt,
+            language = language
         )
     }
 }

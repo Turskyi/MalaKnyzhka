@@ -36,8 +36,13 @@ widget requires macOS 14 or newer.
 
 Build the package with `./gradlew :composeApp:packageReleaseDmg` or
 `./gradlew :composeApp:packageReleasePkg`. The extension refreshes its timeline
-on the system-controlled schedule and reads the latest page/excerpt written by
-the desktop app into the shared container.
+on the system-controlled schedule. The desktop app writes the current page,
+localized excerpt, and selected app language to the App Group container (whose
+on-disk directory may be prefixed by the Apple Team ID). Random Verse is
+self-contained: `macOSWidget/RandomVerses.json` ships inside the extension with
+excerpts for all poem-bearing pages and does not depend on the app having run
+first. Regenerate the data after changing book text with
+`python3 macOSWidget/generate_random_verses.py`.
 
 ## Critical Nuances
 

@@ -17,16 +17,21 @@ object StringResourceResolver {
      * Retrieves a string resource for the Ukrainian language.
      * Uses @Suppress to access internal ResourceEnvironment constructor.
      */
-    @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
     suspend fun getStringInUkrainian(resource: StringResource): String {
+        return getStringForLanguage(resource, AppLang.Ukraine.code)
+    }
+
+    @Suppress("INVISIBLE_MEMBER", "INVISIBLE_REFERENCE")
+    suspend fun getStringForLanguage(resource: StringResource, languageCode: String): String {
         val currentEnv = getSystemResourceEnvironment()
-        val ukrainianEnv = ResourceEnvironment(
-            language = LanguageQualifier(AppLang.Ukraine.code),
+        val language = AppLang.fromLanguageTag(languageCode)
+        val resourceEnv = ResourceEnvironment(
+            language = LanguageQualifier(language.code),
             script = currentEnv.script,
             region = currentEnv.region,
             theme = currentEnv.theme,
             density = currentEnv.density
         )
-        return getString(ukrainianEnv, resource).trimIndent().trim()
+        return getString(resourceEnv, resource).trimIndent().trim()
     }
 }

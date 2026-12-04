@@ -33,6 +33,7 @@ import com.turskyi.malaknyzhka.ai.ChatRepository
 import com.turskyi.malaknyzhka.ai.ChatScreen
 import com.turskyi.malaknyzhka.ai.ChatViewModel
 import com.turskyi.malaknyzhka.getPlatform
+import com.turskyi.malaknyzhka.infrastructure.updateWidgets
 import com.turskyi.malaknyzhka.infrastructure.TextToSpeech
 import com.turskyi.malaknyzhka.models.AppLang
 import com.turskyi.malaknyzhka.models.AppLocale
@@ -71,6 +72,9 @@ fun App(
     val userSettingsRepository: UserSettingsRepository = remember(settings) {
         SettingsUserSettingsRepository(settings)
     }
+    val bookSettingsRepository: SettingsBookRepository = remember(settings) {
+        SettingsBookRepository(settings)
+    }
     val viewModel: AppViewModel = viewModel {
         AppViewModel(appLocale, userSettingsRepository)
     }
@@ -85,6 +89,13 @@ fun App(
 
     // This is the app-wide UI language state.
     val appGlobalLanguage: AppLang by viewModel.appGlobalLanguage.collectAsState()
+
+    LaunchedEffect(appGlobalLanguage) {
+        bookSettingsRepository.saveCurrentLanguage(appGlobalLanguage.code)
+        if (platform.type == PlatformType.DESKTOP) {
+            updateWidgets()
+        }
+    }
 
     val changeAppGlobalLanguage: (AppLang) -> Unit = { newLang: AppLang ->
         viewModel.changeAppGlobalLanguage(newLang)

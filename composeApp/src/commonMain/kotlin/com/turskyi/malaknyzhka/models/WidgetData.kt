@@ -2,7 +2,8 @@ package com.turskyi.malaknyzhka.models
 
 data class WidgetData(
     val pageNumber: Int,
-    val excerpt: String
+    val excerpt: String,
+    val language: String = "uk"
 )
 
 data class RandomVerseData(

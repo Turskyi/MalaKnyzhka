@@ -21,6 +21,7 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000006 /* ContinueReadingWidget.swift */,
+				A10000000000000000000020 /* RandomVerses.json */,
 				A10000000000000000000007 /* Info.plist */,
 				A10000000000000000000008 /* Widget.entitlements */,
 				A10000000000000000000009 /* Frameworks */,
@@ -59,6 +60,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = text.plist.entitlements;
 			path = Widget.entitlements;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000020 /* RandomVerses.json */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json;
+			path = RandomVerses.json;
 			sourceTree = "<group>";
 		};
 		A1000000000000000000000D /* SwiftUI.framework */ = {
@@ -112,8 +119,12 @@
 		A10000000000000000000014 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (A10000000000000000000021 /* RandomVerses.json in Resources */);
 			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000021 /* RandomVerses.json in Resources */ = {
+			isa = PBXBuildFile;
+			fileRef = A10000000000000000000020 /* RandomVerses.json */;
 		};
 		A10000000000000000000005 /* MalaKnyzhkaWidgetExtension */ = {
 			isa = PBXNativeTarget;
